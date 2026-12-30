@@ -1,18 +1,6 @@
 <!-- PWA Manifest & Theme Color -->
-<?php
-// Simple app detection based on the URL path
-$current_uri = $_SERVER['REQUEST_URI'];
-
-if (strpos($current_uri, '/app/') !== false) {
-    echo '<link rel="manifest" href="/de/includes/manifest-app.json">';
-}
-
-else {
-    echo '<link rel="manifest" href="/de/includes/manifest.json">';
-}
-
-echo '<meta name="theme-color" content="#ff9800">';
-?>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#ff9800">
 
 
 <!-- PWA Offline Audio Button Styles -->

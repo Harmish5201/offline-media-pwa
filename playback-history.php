@@ -1,5 +1,5 @@
 <?php
-$configFile = dirname(__DIR__) . '/config.php';
+$configFile = __DIR__ . '/config.php';
 if (is_file($configFile)) {
     require_once $configFile;
 }
@@ -36,13 +36,10 @@ $userId = $_SESSION['user_id']
     ?? $_SESSION['user_email'] 
     ?? null;
 
-require_once __DIR__ . '/db-connect.php';
+require_once __DIR__ . '/api/db-connect.php';
 
-function formatDesktopUrl($url) {
-    if (!$url) return '#';
-    $url = str_replace('/de/app/', '/de/', $url);
-    $url = str_replace('/app/', '/', $url);
-    return $url;
+function formatMediaUrl($url) {
+    return $url ?: '#';
 }
 
 if (isset($_POST['action']) && $_POST['action'] === 'delete_history_item') {
@@ -88,7 +85,7 @@ if (isset($conn) && $conn instanceof mysqli && $userId) {
                 'media_id'      => $r_media_id,
                 'media_type'    => $r_media_type,
                 'title'         => $r_title,
-                'page_url'      => formatDesktopUrl($r_page_url),
+                'page_url'      => formatMediaUrl($r_page_url),
                 'last_position' => (float)$r_last_pos,
                 'duration'      => (float)$r_duration,
                 'is_completed'  => (bool)$r_is_comp,
@@ -121,7 +118,7 @@ function formatTime($seconds) {
     <link rel="shortcut icon" type="image/x-icon" href="<?= htmlspecialchars($faviconUrl) ?>">
 
     <?php
-    $stylesheetsPartial = dirname(__DIR__) . '/de/includes/stylesheets.php';
+    $stylesheetsPartial = __DIR__ . '/includes/stylesheets.php';
     if (is_file($stylesheetsPartial)) {
         include $stylesheetsPartial;
     }
@@ -484,7 +481,7 @@ function formatTime($seconds) {
 </button>
 
 <?php
-$headerPartial = dirname(__DIR__) . '/de/includes/header-all.php';
+$headerPartial = __DIR__ . '/includes/header-all.php';
 if (is_file($headerPartial)) {
     include $headerPartial;
 }
@@ -551,7 +548,7 @@ if (is_file($headerPartial)) {
                                     
                                     if ($item['media_type'] === 'video') {
                                         $numericId = preg_replace('/[^0-9]/', '', $item['media_id']);
-                                        $thumbUrl = $numericId ? "/de/includes/get-vimeo-thumb.php?video_id={$numericId}" : $defaultVideoThumb;
+                                        $thumbUrl = $numericId ? "/api/get-vimeo-thumb.php?video_id={$numericId}" : $defaultVideoThumb;
                                     } else {
                                         $thumbUrl = $defaultAudioThumb;
                                     }
@@ -631,7 +628,7 @@ if (is_file($headerPartial)) {
 </main>
 
 <?php
-$footerPartial = dirname(__DIR__) . '/de/includes/footer.php';
+$footerPartial = __DIR__ . '/includes/footer.php';
 if (is_file($footerPartial)) {
     include $footerPartial;
 }
@@ -647,9 +644,8 @@ const DB_VERSION = 2;
 let activeTypeFilter = 'all';
 let isDownloadsOnly = false;
 
-function formatDesktopUrl(url) {
-    if (!url || url === '#') return '#';
-    return url.replace('/de/app/', '/de/').replace('/app/', '/');
+function formatMediaUrl(url) {
+    return url || '#';
 }
 
 async function syncOfflineDownloadsToUI() {
@@ -707,7 +703,7 @@ async function syncOfflineDownloadsToUI() {
 
                 if (!card && data) {
                     const title = data.title || 'Heruntergeladenes Video';
-                    const pageUrl = formatDesktopUrl(data.pageUrl || '#');
+                    const pageUrl = formatMediaUrl(data.pageUrl || '#');
                     const thumbSrc = data.thumbnailBlob ? URL.createObjectURL(data.thumbnailBlob) : (localStorage.getItem(`media_thumb_${vKey}`) || '/assets/img/pwa-logo-512.png');
 
                     const newCard = document.createElement('div');
@@ -770,7 +766,7 @@ async function syncOfflineDownloadsToUI() {
                     if (btnDelHist) btnDelHist.style.display = 'none';
                 } else if (data) {
                     const title = data.title || 'Heruntergeladener Podcast';
-                    const pageUrl = formatDesktopUrl(data.pageUrl || '#');
+                    const pageUrl = formatMediaUrl(data.pageUrl || '#');
 
                     const newCard = document.createElement('div');
                     newCard.className = 'history-card';
@@ -915,7 +911,7 @@ window.deleteHistoryItem = async function(mediaId) {
         formData.append('action', 'delete_history_item');
         formData.append('media_id', mediaId);
 
-        const res = await fetch('/php/wiedergabeverlauf.php', {
+        const res = await fetch('/playback-history.php', {
             method: 'POST',
             body: formData
         });

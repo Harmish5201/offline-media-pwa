@@ -1,10 +1,10 @@
 const CACHE_NAME = 'media-pwa-cache-v1';
 const ASSETS_TO_CACHE = [
   '/',
-  '/index-de.php',
-  '/de/app/index-app-de.php',
-  '/php/wiedergabeverlauf.php',
-  '/de/app/php/wiedergabeverlauf.php',
+  '/playback-history.php',
+  '/manifest.json',
+  '/assets/js/pwa-audio.js',
+  '/assets/js/pwa-video.js',
   '/assets/img/favicon.png',
   '/assets/img/audio-placeholder.png',
   '/assets/img/pwa-logo-512.png',
@@ -71,10 +71,8 @@ self.addEventListener('fetch', (event) => {
             return cachedResponse;
           }
           if (event.request.mode === 'navigate') {
-            return caches.match('/de/app/php/wiedergabeverlauf.php')
-              .then(res => res || caches.match('/php/wiedergabeverlauf.php'))
-              .then(res => res || caches.match('/de/app/index-app-de.php'))
-              .then(res => res || caches.match('/index-de.php'));
+            return caches.match('/playback-history.php')
+              .then(res => res || caches.match('/'));
           }
           return new Response('Internet-Verbindung fehlgeschlagen und Inhalt nicht offline verfügbar.', {
             status: 503,

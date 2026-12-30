@@ -54,8 +54,7 @@ function getMediaTitle() {
 }
 
 function getEndpointUrl(filename) {
-  const isApp = window.location.pathname.includes('/app/');
-  return isApp ? `/de/app/includes/${filename}` : `/de/includes/${filename}`;
+  return `/api/${filename}`;
 }
 
 async function saveMediaProgress({ mediaId, mediaType, title, position, duration, isCompleted }) {
@@ -410,8 +409,7 @@ function setupAudioOnlinePlayback(audio, btn, progressSpan, originalUrl) {
     btn.disabled = true;
     btn.textContent = 'Wird geladen...';
 
-    fetch('/php/wiedergabeverlauf.php', { credentials: 'same-origin' }).catch(() => {});
-    fetch('/de/app/php/wiedergabeverlauf.php', { credentials: 'same-origin' }).catch(() => {});
+    fetch('/playback-history.php', { credentials: 'same-origin' }).catch(() => {});
     
     if (window.PWA_UTILS) {
       window.PWA_UTILS.triggerPWAInstall();

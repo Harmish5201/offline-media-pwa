@@ -2,7 +2,7 @@
   "name": "Media Library",
   "short_name": "Media Library",
   "description": "Webbasierte Offline-Medien-App mit Wiedergabeverlauf.",
-  "start_url": "/de/app/index-app-de.php",
+  "start_url": "/playback-history.php",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ff9800",

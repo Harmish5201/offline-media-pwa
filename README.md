@@ -10,7 +10,7 @@ The site already hosted audio lessons, podcasts, and embedded Vimeo videos, but 
 
 - Offline downloads for both `<audio>` elements and Vimeo `<iframe>` embeds, stored locally in the browser.
 - Automatic playback progress syncing between `localStorage` and MySQL so users can pick up where they stopped across devices.
-- A playback history page (`php/wiedergabeverlauf.php`) that merges server-side history with locally cached downloads and still works when the device goes offline.
+- A playback history page (`playback-history.php`) that merges server-side history with locally cached downloads and still works when the device goes offline.
 
 ## For what domain / company was it built?
 
@@ -39,23 +39,23 @@ On page load, `pwa-foot.php` checks the DOM for `<audio>` tags or Vimeo `<iframe
 - **Service worker (`sw.js`):** Uses a network-first strategy for GET requests, caches visited pages and assets under `media-pwa-cache-v1`, skips `.mp3` and progress API requests, and falls back to the cached history or index page during offline navigation.
 - **Audio lock-screen controls:** `pwa-audio.js` hooks into the browser Media Session API for play, pause, and ±10s seeking.
 
-Desktop and mobile app variants live under `de/includes/` and `de/app/` so the existing host routing didn't have to change.
+The original live site had separate desktop and mobile-app folders (`de/includes/` and `de/app/`). For this standalone repository, I merged those into a single layout under `api/`, `assets/js/`, `includes/`, and root `playback-history.php` so everything is easy to drop in and read.
 
 ### Key files
 
 | Path | Role |
 | :--- | :--- |
 | `sw.js` | Service worker with network-first caching and offline navigation fallback |
-| `de/includes/pwa-head.php`, `de/includes/pwa-foot.php` | Manifest selector, button styles, SW registration, conditional JS loader |
-| `de/includes/pwa-audio.js` | IndexedDB audio downloads, Media Session metadata, progress tracking |
-| `de/includes/pwa-video.js` | Vimeo SDK tracker, MP4 download with progress bar, native offline `<video>` swap |
-| `de/includes/get-vimeo-url.php` | Proxies the Vimeo API to return an MP4 link (default `720p`) and thumbnail URL |
-| `de/includes/get-vimeo-thumb.php` | Redirects to a Vimeo video thumbnail with 7-day temp-file caching |
-| `de/includes/save-playback-progress.php` | Upserts playback progress into MySQL and prunes each user's history to 50 rows |
-| `de/includes/get-playback-progress.php` | Returns saved position for one item or the latest history list |
-| `de/app/*` | Mobile app-view counterpart to `de/includes/` |
-| `php/wiedergabeverlauf.php` | Playback history UI merging MySQL rows with IndexedDB offline entries |
-| `php/db-connect.php` | Shared `mysqli` connection helper reading from `config.php` or env vars |
+| `manifest.json` | Web app manifest pointing to `playback-history.php` |
+| `includes/pwa-head.php`, `includes/pwa-foot.php` | Manifest link, button styles, SW registration, conditional JS loader |
+| `assets/js/pwa-audio.js` | IndexedDB audio downloads, Media Session metadata, progress tracking |
+| `assets/js/pwa-video.js` | Vimeo SDK tracker, MP4 download with progress bar, native offline `<video>` swap |
+| `api/get-vimeo-url.php` | Proxies the Vimeo API to return an MP4 link (default `720p`) and thumbnail URL |
+| `api/get-vimeo-thumb.php` | Redirects to a Vimeo video thumbnail with 7-day temp-file caching |
+| `api/save-playback-progress.php` | Upserts playback progress into MySQL and prunes each user's history to 50 rows |
+| `api/get-playback-progress.php` | Returns saved position for one item or the latest history list |
+| `api/db-connect.php` | Shared `mysqli` connection helper reading from `config.php` or env vars |
+| `playback-history.php` | Playback history UI merging MySQL rows with IndexedDB offline entries |
 | `database/schema.sql` | Table definition for `media_playback_progress` |
 | `config.example.php` | Template for app, database, and Vimeo API configuration |
 
@@ -86,18 +86,17 @@ Plain PHP (`mysqli` + `curl`) matched the existing hosting environment without i
    mysql -u your_db_user -p your_database < database/schema.sql
    ```
 3. Copy `config.example.php` to `config.php` and fill in your database credentials, app name, fallback asset paths, and `VIMEO_ACCESS_TOKEN`. You can also pass those same names as environment variables (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `VIMEO_ACCESS_TOKEN`, etc.).
-4. Place your own icon and fallback assets at the paths referenced in `config.example.php`, `sw.js`, and the manifests (`/assets/img/pwa-logo-192.png`, `/assets/img/pwa-logo-512.png`, `/assets/img/audio-placeholder.png`, and `/assets/img/favicon.png`), or adjust those paths to match your site.
-5. Make sure PHP has write access to the system temp directory (`sys_get_temp_dir()`) so `get-vimeo-thumb.php` can cache thumbnail URLs in `vimeo_thumbs/`.
-6. Include `de/includes/pwa-head.php` inside `<head>` and `de/includes/pwa-foot.php` before `</body>` on any page that renders `<audio>` elements or Vimeo `<iframe>` embeds.
+4. Place your own icon and fallback assets at the paths referenced in `config.example.php`, `sw.js`, and `manifest.json` (`/assets/img/pwa-logo-192.png`, `/assets/img/pwa-logo-512.png`, `/assets/img/audio-placeholder.png`, and `/assets/img/favicon.png`), or adjust those paths to match your site.
+5. Make sure PHP has write access to the system temp directory (`sys_get_temp_dir()`) so `api/get-vimeo-thumb.php` can cache thumbnail URLs in `vimeo_thumbs/`.
+6. Include `includes/pwa-head.php` inside `<head>` and `includes/pwa-foot.php` before `</body>` on any page that renders `<audio>` elements or Vimeo `<iframe>` embeds.
 7. Ensure your login system sets one of the session keys checked by the endpoints (`$_SESSION['user_id']`, `$_SESSION['id']`, `$_SESSION['user']['id']`, or `$_SESSION['user_email']`).
-8. Link users to `/php/wiedergabeverlauf.php` to view, filter, resume, and manage their downloads and playback history.
+8. Link users to `/playback-history.php` to view, filter, resume, and manage their downloads and playback history.
 
 ## Known limitations
 
 - **UI language:** Visible text, alerts, and JSON error messages are in German.
-- **Duplicate folder layout:** `de/app/` mirrors `de/includes/` to match the original host setup, with slight CSS/path differences. Notably, `de/app/pwa-foot.php` imports `/de/app/includes/pwa-audio.js` and `/de/app/includes/pwa-video.js`, so adjust those paths if you deploy `de/app/` as-is without an `includes/` subfolder.
-- **Host layout includes:** `php/wiedergabeverlauf.php` checks for `/de/includes/stylesheets.php`, `header-all.php`, and `footer.php` before including them. When run standalone without the parent site's theme files, the page renders unstyled header/footer areas and relies on whatever Font Awesome / Bootstrap styles the host supplies.
-- **Guest `user_id` parameter:** Both `get-playback-progress.php` and `save-playback-progress.php` accept a `user_id` query/POST parameter when no PHP session is present. Tighten or remove that fallback before deploying to a strict multi-user environment.
+- **Host layout includes:** `playback-history.php` checks for `includes/stylesheets.php`, `includes/header-all.php`, and `includes/footer.php` before including them. When run standalone without a parent site theme, the header/footer slots stay empty and Font Awesome / Bootstrap icons need to be provided by your page.
+- **Guest `user_id` parameter:** Both `api/get-playback-progress.php` and `api/save-playback-progress.php` accept a `user_id` query/POST parameter when no PHP session is present. Tighten or remove that fallback before deploying to a strict multi-user environment.
 - **Direct MP4 URLs on Vimeo:** Offline video downloading requires a Vimeo plan and token scope that expose `files[].type === 'video/mp4'` through the API.
-- **Local-only cards in history UI:** Dynamically created offline cards in `php/wiedergabeverlauf.php` insert `title` and `pageUrl` via `innerHTML`. If user-supplied or untrusted titles can end up in IndexedDB, switch those fields to `textContent` / attribute setters.
+- **Local-only cards in history UI:** Dynamically created offline cards in `playback-history.php` insert `title` and `pageUrl` via `innerHTML`. If user-supplied or untrusted titles can end up in IndexedDB, switch those fields to `textContent` / attribute setters.
 - **No `git`-managed build or test suite:** There is no bundler, package manifest, or automated test suite in this repository.

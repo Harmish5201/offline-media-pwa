@@ -5,12 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$rootPath = dirname(__DIR__, 2);
-if (!file_exists($rootPath . '/php/db-connect.php')) {
-    $rootPath = dirname(__DIR__, 3);
-}
-
-$dbPath = $rootPath . '/php/db-connect.php';
+$dbPath = __DIR__ . '/db-connect.php';
 
 if (!file_exists($dbPath)) {
     http_response_code(500);

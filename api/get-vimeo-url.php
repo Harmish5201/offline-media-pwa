@@ -9,10 +9,7 @@ if (empty($videoId)) {
     exit;
 }
 
-$configPath = dirname(__DIR__, 2) . '/config.php';
-if (!is_file($configPath)) {
-    $configPath = dirname(__DIR__, 3) . '/config.php';
-}
+$configPath = dirname(__DIR__) . '/config.php';
 if (is_file($configPath)) {
     require_once $configPath;
 }

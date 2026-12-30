@@ -27,6 +27,3 @@ desktop.ini
 # Optional local tooling directories
 vendor/
 node_modules/
-
-# Keep placeholder directories in Git
-!docs/screenshots/.gitkeep

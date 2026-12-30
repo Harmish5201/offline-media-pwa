@@ -56,8 +56,7 @@ if (!document.getElementById('pwa-video-styles')) {
 }
 
 function getEndpointUrl(filename) {
-  const isApp = window.location.pathname.includes('/app/');
-  return isApp ? `/de/app/includes/${filename}` : `/de/includes/${filename}`;
+  return `/api/${filename}`;
 }
 
 function loadVimeoSdk() {
@@ -330,7 +329,6 @@ export async function initVimeoOfflineSupport() {
     const videoKey = `vimeo_${numericVideoId}`;
     const onlinePlayer = iframe.parentNode;
 
-
     attachVimeoOnlineTracker(iframe, videoKey, numericVideoId);
 
     const offlinePlayer = document.createElement('video');
@@ -338,6 +336,7 @@ export async function initVimeoOfflineSupport() {
     offlinePlayer.style.display = 'none';
     offlinePlayer.style.width = '100%';
     offlinePlayer.style.background = '#000';
+    offlinePlayer.style.marginBottom = '15px';
     offlinePlayer.setAttribute('playsinline', '');
     offlinePlayer.setAttribute('controlslist', 'nodownload');
 
@@ -347,7 +346,6 @@ export async function initVimeoOfflineSupport() {
 
     const controlDiv = document.createElement('div');
     controlDiv.className = 'download-controls';
-    controlDiv.style.marginTop = '15px';
     controlDiv.style.marginBottom = '15px';
     controlDiv.style.display = 'flex';
     controlDiv.style.flexDirection = 'row';
@@ -358,20 +356,16 @@ export async function initVimeoOfflineSupport() {
     buttonRow.style.alignItems = 'center';
     buttonRow.style.gap = '10px';
     buttonRow.style.flexWrap = 'wrap';
-    buttonRow.style.width = '100%';
 
     const downloadBtn = document.createElement('button');
     downloadBtn.className = 'btn btn-primary download-control-btn';
     downloadBtn.textContent = 'Offline verfügbar machen';
     downloadBtn.style.display = 'none';
-    downloadBtn.style.width = '100%';
-
 
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'btn btn-danger download-control-btn';
     deleteBtn.textContent = 'Offline-Kopie löschen';
     deleteBtn.style.display = 'none';
-    deleteBtn.style.width = '100%';
 
     const statusText = document.createElement('span');
     statusText.style.fontWeight = 'bold';
@@ -495,8 +489,7 @@ function setupVideoOnlinePlayback(onlinePlayer, offlinePlayer, downloadBtn, dele
       statusText.style.color = '#475569';
       statusText.textContent = '';
 
-      fetch('/php/wiedergabeverlauf.php', { credentials: 'same-origin' }).catch(() => {});
-      fetch('/de/app/php/wiedergabeverlauf.php', { credentials: 'same-origin' }).catch(() => {});
+      fetch('/playback-history.php', { credentials: 'same-origin' }).catch(() => {});
       
       progressContainer.style.display = 'flex';
       progressFill.style.width = '0%';

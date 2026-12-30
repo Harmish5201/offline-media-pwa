@@ -58,13 +58,13 @@
 
   // Conditionally load modules over the network only when elements are found
   if (hasAudio) {
-    import('/de/includes/pwa-audio.js')
+    import('/assets/js/pwa-audio.js')
       .then(module => module.initAudioOfflineSupport())
       .catch(err => console.error('Failed to load audio module:', err));
   }
 
   if (hasVideo) {
-    import('/de/includes/pwa-video.js')
+    import('/assets/js/pwa-video.js')
       .then(module => module.initVimeoOfflineSupport())
       .catch(err => console.error('Failed to load video module:', err));
   }
